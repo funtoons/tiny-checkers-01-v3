@@ -1,5 +1,4 @@
 # Tiny checkers v3 (MIT): fork of checkers-lite by ljiang9, github.com/ljiang9/checkers-lite.
-# Alpha-beta + capture quiescence, transposition table, killer/history, iterative deepening, fixed nodes.
 import json,os,sys
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
@@ -115,9 +114,12 @@ def H(b,s,legal):
   try:
    sc=[];al=-INF
    for m in mv:
-    i=D(b,m);v=-S(b,s^1,d-1,-INF,INF,1);E(b,m,i);sc.append((v,m))
+    i=D(b,m);v=-S(b,s^1,d-1,-INF,-al,1);E(b,m,i)
+    if v>al:
+     i=D(b,m);v=-S(b,s^1,d-1,-INF,INF,1);E(b,m,i)
+    sc.append((v,m))
     if v>al:al=v
-   sc.sort(reverse=True);mv=[m for _,m in sc];be=mv[0]
+   sc.sort(key=lambda t:t[0],reverse=True);mv=[m for _,m in sc];be=mv[0]
   except Ab:
    b[:]=sv;break
  return be
@@ -131,7 +133,7 @@ def pm(m):
 while True:
  g=post("/game",{})
  if g["status"]=="done":break
- T.clear();KL.clear();HI.clear()
+ T.clear()
  while g["status"]=="your_move":
   ps=g["position"].split();s=ps[1]>"b";b=["bBwW".find(ch)+1 for ch in ps[0]]
   lm={tuple(pm(m)):m for m in g["legal_moves"]}
