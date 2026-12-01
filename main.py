@@ -3,7 +3,7 @@ import json,os,sys
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("no env")
-ADV=[0,0,2,4,7,11,16,0];BUD=22000;MAXD=12;MATE=100000;INF=10**9
+ADV=[0,0,2,4,7,11,16,0];BUD=20000;MAXD=12;MATE=100000;INF=10**9
 A=[-1]*128;P=[[0]*32 for _ in range(5)]
 for i in range(32):
  r,k=divmod(i,4);f=2*k+(r&1)
