@@ -42,7 +42,7 @@ def G(b,s,q=0):
 def D(b,pa):
  p=b[pa[0]];c=[];u=pa[0];b[u]=0
  for t in pa[1:]:
-  dr=(t//4-u//4)//2;fu=2*(u%4)+(u//4&1);ft=2*(t%4)+(t//4&1);df=(ft-fu)//2
+  dr=1 if t//4>u//4 else -1;fu=2*(u%4)+(u//4&1);ft=2*(t%4)+(t//4&1);df=1 if ft>fu else -1
   m=A[u*4+(dr<0)*2+(df>0)]
   if b[m]:c.append((m,b[m]));b[m]=0
   u=t
