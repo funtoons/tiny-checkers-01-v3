@@ -11,7 +11,7 @@ for i in range(32):
   u,v=r+x,f+y
   if 0<=u<8 and 0<=v<8:A[i*4+d]=u*4+(v-(u&1))//2
 R=(0,(0,1),(0,1,2,3),(2,3),(0,1,2,3))
-KING=300;ADV=[0,2,4,6,8,10,12,0];BUD=40000;MAXD=12;MATE=100000;INF=10**9
+KING=300;ADV=[0,2,4,6,8,10,12,0];BUD=20000;MAXD=12;MATE=100000;INF=10**9
 T={};KL={};HI={};ND=[0]
 class Ab(Exception):pass
 def C(b,s,p,pa,tk,out):
