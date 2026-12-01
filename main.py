@@ -115,7 +115,7 @@ def H(b,s,legal):
   try:
    sc=[];al=-INF
    for m in mv:
-    i=D(b,m);v=-S(b,s^1,d-1,-INF,-al,1);E(b,m,i);sc.append((v,m))
+    i=D(b,m);v=-S(b,s^1,d-1,-INF,INF,1);E(b,m,i);sc.append((v,m))
     if v>al:al=v
    sc.sort(reverse=True);mv=[m for _,m in sc];be=mv[0]
   except Ab:
