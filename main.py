@@ -110,7 +110,6 @@ def S(b,s,d,a,be,pl):
  return w
 def H(b,s,legal):
  if len(legal)==1:return legal[0]
- if len(T)>200000:T.clear()
  ND[0]=0;sv=b[:];be=legal[0];mv=legal
  for d in range(1,MAXD+1):
   try:
@@ -132,6 +131,7 @@ def pm(m):
 while True:
  g=post("/game",{})
  if g["status"]=="done":break
+ T.clear();KL.clear();HI.clear()
  while g["status"]=="your_move":
   ps=g["position"].split();s=ps[1]>"b";b=["bBwW".find(ch)+1 for ch in ps[0]]
   lm={tuple(pm(m)):m for m in g["legal_moves"]}
