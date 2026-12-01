@@ -1,17 +1,20 @@
 # Tiny checkers v3 (MIT): fork of checkers-lite by ljiang9, github.com/ljiang9/checkers-lite.
-# Alpha-beta + capture quiescence, transposition table, killer/history, iterative deepening, fixed nodes. No clock, no randomness.
+# Alpha-beta + capture quiescence, transposition table, killer/history, iterative deepening, fixed nodes.
 import json,os,sys
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError
 U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("no env")
-A=[-1]*128
+ADV=[0,0,2,4,7,11,16,0];BUD=20000;MAXD=12;MATE=100000;INF=10**9
+A=[-1]*128;P=[[0]*32 for _ in range(5)]
 for i in range(32):
  r,k=divmod(i,4);f=2*k+(r&1)
  for d,(x,y) in enumerate(((1,-1),(1,1),(-1,-1),(-1,1))):
   u,v=r+x,f+y
   if 0<=u<8 and 0<=v<8:A[i*4+d]=u*4+(v-(u&1))//2
+ P[1][i]=100+ADV[r]+3*(1<r<6)*(1<f<6)-(f%7==0)+(r==0)*(8*(f in(2,6))+4*(f==4))
+ P[2][i]=124+3*(min(f,7-f)+min(r,7-r));P[4][i]=-P[2][i]
+P[3]=[-x for x in P[1][::-1]]
 R=(0,(0,1),(0,1,2,3),(2,3),(0,1,2,3))
-KING=300;ADV=[0,2,4,6,8,10,12,0];BUD=20000;MAXD=12;MATE=100000;INF=10**9
 T={};KL={};HI={};ND=[0]
 class Ab(Exception):pass
 def C(b,s,p,pa,tk,out):
@@ -20,17 +23,17 @@ def C(b,s,p,pa,tk,out):
   m=A[s*4+x];l=A[m*4+x] if m>=0 else -1
   if m<0 or l<0 or b[l]:continue
   v=b[m]
-  if not v or (v<3)==(p<3) or m in tk:continue
-  a=True;b[m]=0;b[s]=0;b[l]=p;tk.add(m)
+  if not v or (v<3)==(p<3) or tk>>m&1:continue
+  a=True;b[m]=0;b[s]=0;b[l]=p
   if p in(1,3) and l//4==(7 if p<3 else 0):out.append(pa+[l])
-  else:C(b,l,p,pa+[l],tk,out)
-  b[m]=v;b[s]=p;b[l]=0;tk.discard(m)
+  else:C(b,l,p,pa+[l],tk|1<<m,out)
+  b[m]=v;b[s]=p;b[l]=0
  if not a and len(pa)>1:out.append(pa)
 def G(b,s,q=0):
  o=[]
  for i in range(32):
   p=b[i]
-  if p and (p<3)==(s==0):C(b,i,p,[i],set(),o)
+  if p and (p<3)==(s==0):C(b,i,p,[i],0,o)
  if o or q:return o
  for i in range(32):
   p=b[i]
@@ -57,10 +60,7 @@ def E(b,pa,i):
 def V(b):
  s=0
  for i,p in enumerate(b):
-  if p==1:s+=100+ADV[i//4]
-  elif p==2:s+=KING
-  elif p==3:s-=100+ADV[7-i//4]
-  elif p==4:s-=KING
+  if p:s+=P[p][i]
  return s
 def O(mv,s,pl,tm):
  def k(m):
@@ -89,8 +89,9 @@ def S(b,s,d,a,be,pl):
     if g==1 and v>=be:return v
     if g==2 and v<=a:return v
  mv=G(b,s,1 if d<=0 else 0)
- if d<=0 and (not mv or pl>=64):return V(b)*(1 if s==0 else -1)
- if not mv:return -MATE+pl
+ if not mv:
+  if d<=0 and G(b,s,0):return V(b)*(1 if s==0 else -1)
+  return -MATE+pl
  O(mv,s,pl,tm);w=-INF;bm=mv[0];oa=a
  for m in mv:
   i=D(b,m);v=-S(b,s^1,d-1,-be,-a,pl+1);E(b,m,i)
@@ -127,13 +128,11 @@ def post(p,bo):
   with urlopen(q) as r:return json.load(r)
  except HTTPError as e:sys.exit(f"{p}: HTTP {e.code} {e.read().decode(errors='replace')}")
 def pm(m):
- return [(int(m[i+1])-1)*4+(ord(m[i])-97-((int(m[i+1])-1)&1))//2 for i in range(0,len(m),2)]
-def bo(p):
- return ["bBwW".find(ch)+1 for ch in p]
+ return [(r:=int(m[i+1])-1)*4+(ord(m[i])-97-(r&1))//2 for i in range(0,len(m),2)]
 while True:
  g=post("/game",{})
  if g["status"]=="done":break
  while g["status"]=="your_move":
-  ps=g["position"].split();s=0 if ps[1]=="b" else 1;b=bo(ps[0])
+  ps=g["position"].split();s=ps[1]>"b";b=["bBwW".find(ch)+1 for ch in ps[0]]
   lm={tuple(pm(m)):m for m in g["legal_moves"]}
   g=post("/move",{"game":g["game"],"move":lm[tuple(H(b,s,list(lm)))]})
